@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Step 1  Organisation Setup
 
-## Getting Started
+--Org Signup
+--Create brand
+-- Connect social Acoounts (OAuth) 
+-- Assign roles
 
-First, run the development server:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+<<Sytem Deisgn>>
+User -> Auth Service -> Organisation Created
+                     -> Brand Created
+                     -> Social Account Tokens   Encrypted + Stored
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Tokens Encrypted at rest**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Step 2 Content Creation Start 
+User : 
+    Uploads multiple images / videos
+    Adds Prompt
+    Enable Platforms 
 
-## Learn More
+<<System Design>>
+Frontend -> API -> Create content_batch -> Store media in cloud storage -> Save metadata in db
 
-To learn more about Next.js, take a look at the following resources:
+**Media never stored in DB — only URLs.**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Step 3 Base Content Generation
 
-## Deploy on Vercel
+API-> LLM Service (Abstraction Layer) -> External LLM Provider -> Structured JSON Response 
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Save in base_64 content**
+This is platform neutral structured draft
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+## Step  4 Platform Draft Generation
+System checks enabled platforms
+
+For each enabled platform : 
+    create DraftJob
+    Push to Queue
+
+Draft Worker → LLM Service → Provider → Save platform_draft
+
+**Drafts Saved Independently**
+
+
+## Step 5 Editorial Workflows
+
+Each Draft
+
+Status :
+    Draft
+    in_review
+    approved
+    scheduled
+
+ROle based editing 
+All changes logged 
+Audit trail maintained 
+
+
+## Step 6 - Approval + Scheduling
+
+User clicks :
+    Approves and Post now 
+    OR 
+    Approve and Schedule 
+
+
+    Sytem : Create Post Job 
+    Push to Publishing Queue
+
+No direct API Calls here 
+
+
+## Step 7 -  Publishing engine 
+
+Publishing Worker 
+Fetch Job 
+Decrypt Token 
+Call Platform API 
+Handle Retry / Backoff 
+Update Status
+f fail:
+Retry with exponential backoff.
+
+If repeated fail:
+Mark failed + notify.
+
+
+
+## STEP 8 — Analytics Collector
+
+
+After publishing:
+Background job:
+Fetch engagement data
+Store in engagement_metrics
+Data used later for:
+Performance Intelligence.
+
+
